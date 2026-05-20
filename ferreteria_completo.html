@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ferretería - Sistema GAS</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    header h1 {
+      font-size: 32px;
+      color: #667eea;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #999;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 1200px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      color: #667eea;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #667eea;
+    }
+
+    .card.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #555;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      transition: all 0.3s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    button {
+      padding: 10px 16px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.3s;
+      width: 100%;
+    }
+
+    button:hover {
+      background: #764ba2;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert.success {
+      background: #d4edda;
+      color: #155724;
+      border-left: 4px solid #28a745;
+    }
+
+    .alert.error {
+      background: #f8d7da;
+      color: #721c24;
+      border-left: 4px solid #dc3545;
+    }
+
+    .alert.info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border-left: 4px solid #17a2b8;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #ccc;
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .search-box {
+      margin-bottom: 20px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .search-box input:focus {
+      border-color: #667eea;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .actions button {
+      padding: 12px;
+      font-size: 11px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    table thead {
+      background: #f8f9fa;
+    }
+
+    table th {
+      padding: 12px;
+      text-align: left;
+      font-weight: 700;
+      color: #555;
+      border-bottom: 2px solid #667eea;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+
+    table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee;
+    }
+
+    table tbody tr:hover {
+      background: #f9f9f9;
+    }
+
+    table tbody tr:nth-child(even) {
+      background: #fafafa;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge.danger {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .badge.success {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .badge.warning {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #eee;
+    }
+
+    .tabs button {
+      background: none;
+      color: #666;
+      padding: 12px 16px;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.3s;
+      width: auto;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .tabs button:hover {
+      color: #667eea;
+    }
+
+    .tabs button.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .result-box {
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 6px;
+      max-height: 300px;
+      overflow-y: auto;
+      border-left: 4px solid #667eea;
+    }
+
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+    }
+
+    .card {
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔧 Ferretería Vera</h1>
+      <p>Sistema de gestión de inventario - Base de datos en la nube con Google Sheets + Apps Script</p>
+    </header>
+
+    <div class="grid">
+      <!-- TARJETA 1: Cargar Artículo -->
+      <div class="card">
+        <h2>Cargar artículo</h2>
+        <div id="alertArticulo"></div>
+        <form id="formArticulo">
+          <div class="form-group">
+            <label>Código</label>
+            <input type="text" id="codigo" placeholder="FER001" required>
+          </div>
+          <div class="form-group">
+            <label>Nombre</label>
+            <input type="text" id="nombre" placeholder="Martillo carpintero" required>
+          </div>
+          <div class="form-group">
+            <label>Categoría</label>
+            <select id="categoria" required>
+              <option value="">-- Seleccionar --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Proveedor</label>
+            <select id="proveedor" required>
+              <option value="">-- Seleccionar --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Precio Costo</label>
+            <input type="number" id="precioCosto" placeholder="4500" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label>Precio Venta</label>
+            <input type="number" id="precioVenta" placeholder="6800" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label>Stock Mínimo</label>
+            <input type="number" id="stockMinimo" value="5" required>
+          </div>
+          <button type="submit">Guardar Artículo</button>
+        </form>
+      </div>
+
+      <!-- TARJETA 2: Consultas Rápidas -->
+      <div class="card">
+        <h2>Consultas</h2>
+        <div class="actions">
+          <button onclick="queryBajoStock()">Bajo Stock</button>
+          <button onclick="queryVentas()">Ventas Hoy</button>
+          <button onclick="queryGanancia()">Ganancia</button>
+        </div>
+        <div id="alertConsulta"></div>
+        <div id="resultadoConsulta" class="result-box"></div>
+      </div>
+
+      <!-- TARJETA 3: Filtro por Categoría -->
+      <div class="card">
+        <h2>Filtrar por Categoría</h2>
+        <div class="form-group">
+          <label>Categoría</label>
+          <select id="filtroCategoria" onchange="queryPorCategoria(this.value)">
+            <option value="">-- Todas --</option>
+          </select>
+        </div>
+        <div id="alertFiltro"></div>
+        <div id="resultadoFiltro" class="result-box"></div>
+      </div>
+    </div>
+
+    <!-- TARJETA GRANDE: Tabla de Artículos -->
+    <div class="card full">
+      <h2>Inventario Completo</h2>
+      <div class="search-box">
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="🔍 Buscar por código, nombre o categoría..."
+          onkeyup="filterTable()"
+        >
+      </div>
+      <div id="alertInventario"></div>
+      <div style="overflow-x: auto;">
+        <table id="tablaArticulos">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Proveedor</th>
+              <th>Costo</th>
+              <th>Venta</th>
+              <th>Stock</th>
+              <th>Mín</th>
+              <th>Estado</th>
+              <th>Ganancia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="10" class="empty-state">
+                <div class="spinner"></div> Cargando datos...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ⚠️ CAMBIAR ESTA URL POR LA DE TU GAS DEPLOYMENT
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbzCiZpOA8nSiXqa41yeKDFl0UnzqRJEME-d2DIuC9dU4vVneYwiZ8psoS06mAcqW2km/exec';
+    
+    let articulosCache = [];
+    let categoriasCache = [];
+
+    // Inicializar al cargar la página
+    document.addEventListener('DOMContentLoaded', () => {
+      loadCategorias();
+      loadProveedores();
+      loadArticulos();
+      document.getElementById('formArticulo').addEventListener('submit', handleFormSubmit);
+    });
+
+    // ===== FETCH WRAPPER =====
+    async function fetchGAS(action, params = {}) {
+      try {
+        const url = new URL(GAS_URL);
+        url.searchParams.append('action', action);
+        Object.entries(params).forEach(([k, v]) => {
+          url.searchParams.append(k, v);
+        });
+
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json();
+      } catch (err) {
+        console.error('Error en fetchGAS:', err);
+        throw err;
+      }
+    }
+
+    async function postGAS(action, data) {
+      try {
+        const response = await fetch(GAS_URL + '?action=' + action, {
+          method: 'POST',
+          body: JSON.stringify(data)
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json();
+      } catch (err) {
+        console.error('Error en postGAS:', err);
+        throw err;
+      }
+    }
+
+    // ===== CARGA INICIAL =====
+    async function loadCategorias() {
+      try {
+        const data = await fetchGAS('getCategorias');
+        categoriasCache = data;
+        
+        // Llenar combo de categorías en formulario
+        const selectForm = document.getElementById('categoria');
+        data.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat.id;
+          opt.textContent = cat.nombre;
+          selectForm.appendChild(opt);
+        });
+
+        // Llenar combo de filtro
+        const selectFiltro = document.getElementById('filtroCategoria');
+        data.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat.nombre;
+          opt.textContent = cat.nombre;
+          selectFiltro.appendChild(opt);
+        });
+      } catch (err) {
+        showAlert('alertArticulo', '❌ Error al cargar categorías', 'error');
+      }
+    }
+
+    async function loadProveedores() {
+      try {
+        const data = await fetchGAS('getProveedores');
+        const select = document.getElementById('proveedor');
+        data.forEach(prov => {
+          const opt = document.createElement('option');
+          opt.value = prov.id;
+          opt.textContent = prov.nombre;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        showAlert('alertArticulo', '❌ Error al cargar proveedores', 'error');
+      }
+    }
+
+    async function loadArticulos() {
+      try {
+        showAlert('alertInventario', '⏳ Cargando...', 'info');
+        const data = await fetchGAS('getArticulos');
+        articulosCache = data;
+        renderTable(data);
+        showAlert('alertInventario', '', '');
+      } catch (err) {
+        showAlert('alertInventario', '❌ Error: ' + err.toString(), 'error');
+      }
+    }
+
+    // ===== RENDER TABLA =====
+    function renderTable(articulos) {
+      const tbody = document.querySelector('#tablaArticulos tbody');
+      
+      if (!articulos || articulos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="empty-state">Sin artículos</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = articulos.map(art => {
+        let estado = '<span class="badge success">OK</span>';
+        if (art.stock <= art.stockMinimo) {
+          estado = '<span class="badge danger">BAJO</span>';
+        }
+
+        return `
+          <tr>
+            <td><strong>${art.codigo || ''}</strong></td>
+            <td>${art.nombre || ''}</td>
+            <td>${art.categoria || ''}</td>
+            <td>${art.proveedor || ''}</td>
+            <td>$${parseFloat(art.precioCosto || 0).toFixed(2)}</td>
+            <td>$${parseFloat(art.precioVenta || 0).toFixed(2)}</td>
+            <td>${art.stock || 0}</td>
+            <td>${art.stockMinimo || 0}</td>
+            <td>${estado}</td>
+            <td>$${parseFloat(art.ganancia || 0).toFixed(2)} (${parseFloat(art.porcentajeGanancia || 0).toFixed(1)}%)</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ===== BÚSQUEDA EN TABLA =====
+    function filterTable() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = articulosCache.filter(art =>
+        (art.codigo || '').toLowerCase().includes(search) ||
+        (art.nombre || '').toLowerCase().includes(search) ||
+        (art.categoria || '').toLowerCase().includes(search)
+      );
+      renderTable(filtered);
+    }
+
+    // ===== FORM SUBMIT =====
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const datos = {
+        codigo: document.getElementById('codigo').value,
+        nombre: document.getElementById('nombre').value,
+        idCategoria: document.getElementById('categoria').value,
+        idProveedor: document.getElementById('proveedor').value,
+        precioCosto: document.getElementById('precioCosto').value,
+        precioVenta: document.getElementById('precioVenta').value,
+        stockMinimo: document.getElementById('stockMinimo').value
+      };
+
+      try {
+        showAlert('alertArticulo', '⏳ Guardando...', 'info');
+        const result = await postGAS('guardarArticulo', datos);
+
+        if (result.success) {
+          showAlert('alertArticulo', '✅ ' + result.mensaje, 'success');
+          document.getElementById('formArticulo').reset();
+          await loadArticulos();
+        } else {
+          showAlert('alertArticulo', '❌ ' + (result.error || 'Error desconocido'), 'error');
+        }
+      } catch (err) {
+        showAlert('alertArticulo', '❌ Error: ' + err.toString(), 'error');
+      }
+    }
+
+    // ===== QUERIES =====
+    async function queryBajoStock() {
+      try {
+        showAlert('alertConsulta', '⏳ Consultando...', 'info');
+        const data = await fetchGAS('queryBajoStock');
+
+        if (!data || data.length === 0) {
+          showAlert('alertConsulta', '✅ Todo el stock está bien', 'success');
+          document.getElementById('resultadoConsulta').innerHTML = '<p style="text-align: center; padding: 20px; color: #999;">Sin artículos bajo stock</p>';
+          return;
+        }
+
+        let html = `
+          <table style="width: 100%; font-size: 12px;">
+            <thead style="background: #f0f0f0;">
+              <tr>
+                <th style="padding: 8px; border-bottom: 1px solid #ddd;">Código</th>
+                <th style="padding: 8px; border-bottom: 1px solid #ddd;">Nombre</th>
+                <th style="padding: 8px; border-bottom: 1px solid #ddd;">Categoría</th>
+                <th style="padding: 8px; border-bottom: 1px solid #ddd;">Stock</th>
+                <th style="padding: 8px; border-bottom: 1px solid #ddd;">Mínimo</th>
+                <th style="padding: 8px; border-bottom: 1px solid #ddd;">Reponer</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+        
+        data.forEach(item => {
+          html += `
+            <tr>
+              <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>${item.codigo}</strong></td>
+              <td style="padding: 8px; border-bottom: 1px solid #eee;">${item.nombre}</td>
+              <td style="padding: 8px; border-bottom: 1px solid #eee;">${item.categoria}</td>
+              <td style="padding: 8px; border-bottom: 1px solid #eee;">${item.stock}</td>
+              <td style="padding: 8px; border-bottom: 1px solid #eee;">${item.stockMinimo}</td>
+              <td style="padding: 8px; border-bottom: 1px solid #eee; color: #d32f2f; font-weight: bold;">+${item.sugerencia}</td>
+            </tr>
+          `;
+        });
+
+        html += '</tbody></table>';
+        document.getElementById('resultadoConsulta').innerHTML = html;
+        showAlert('alertConsulta', `⚠️ ${data.length} artículos requieren reposición`, 'error');
+      } catch (err) {
+        showAlert('alertConsulta', '❌ Error: ' + err.toString(), 'error');
+      }
+    }
+
+    async function queryVentas() {
+      try {
+        showAlert('alertConsulta', '⏳ Consultando...', 'info');
+        const data = await fetchGAS('queryVentasDetalle');
+
+        if (!data || data.length === 0) {
+          showAlert('alertConsulta', '✅ Sin ventas registradas', 'success');
+          document.getElementById('resultadoConsulta').innerHTML = '<p style="text-align: center; padding: 20px; color: #999;">No hay ventas</p>';
+          return;
+        }
+
+        let html = `<table style="width: 100%; font-size: 12px;"><thead style="background: #f0f0f0;"><tr><th style="padding: 8px; border-bottom: 1px solid #ddd;">Fecha</th><th style="padding: 8px; border-bottom: 1px solid #ddd;">Cliente</th><th style="padding: 8px; border-bottom: 1px solid #ddd;">Artículo</th><th style="padding: 8px; border-bottom: 1px solid #ddd;">Qty</th><th style="padding: 8px; border-bottom: 1px solid #ddd;">Subtotal</th></tr></thead><tbody>`;
+        let total = 0;
+        
+        data.forEach(item => {
+          const fecha = new Date(item.fecha).toLocaleDateString('es-AR');
+          html += `<tr><td style="padding: 8px; border-bottom: 1px solid #eee;">${fecha}</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${item.cliente}</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${item.articulo}</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${item.cantidad}</td><td style="padding: 8px; border-bottom: 1px solid #eee;">$${parseFloat(item.subtotal).toFixed(2)}</td></tr>`;
+          total += item.subtotal;
+        });
+        
+        html += `<tr style="font-weight: bold; background: #f0f0f0;"><td colspan="4" style="padding: 8px; border-top: 2px solid #667eea; border-bottom: none;">TOTAL</td><td style="padding: 8px; border-top: 2px solid #667eea; border-bottom: none;">$${total.toFixed(2)}</td></tr></tbody></table>`;
+
+        document.getElementById('resultadoConsulta').innerHTML = html;
+        showAlert('alertConsulta', `📊 ${data.length} ventas | Total: $${total.toFixed(2)}`, 'success');
+      } catch (err) {
+        showAlert('alertConsulta', '❌ Error: ' + err.toString(), 'error');
+      }
+    }
+
+    async function queryGanancia() {
+      try {
+        showAlert('alertConsulta', '⏳ Calculando...', 'info');
+        const data = await fetchGAS('getArticulos');
+
+        const sorted = data
+          .filter(a => a.ganancia > 0)
+          .sort((a, b) => b.ganancia - a.ganancia);
+
+        let html = `<table style="width: 100%; font-size: 12px;"><thead style="background: #f0f0f0;"><tr><th style="padding: 8px; border-bottom: 1px solid #ddd;">Artículo</th><th style="padding: 8px; border-bottom: 1px solid #ddd;">Ganancia Unit</th><th style="padding: 8px; border-bottom: 1px solid #ddd;">% Margen</th></tr></thead><tbody>`;
+        
+        sorted.slice(0, 10).forEach(item => {
+          html += `<tr><td style="padding: 8px; border-bottom: 1px solid #eee;">${item.nombre}</td><td style="padding: 8px; border-bottom: 1px solid #eee;">$${parseFloat(item.ganancia).toFixed(2)}</td><td style="padding: 8px; border-bottom: 1px solid #eee; color: #28a745; font-weight: bold;">${parseFloat(item.porcentajeGanancia).toFixed(1)}%</td></tr>`;
+        });
+        
+        html += '</tbody></table>';
+        document.getElementById('resultadoConsulta').innerHTML = html;
+        showAlert('alertConsulta', '💰 Top 10 artículos por ganancia', 'success');
+      } catch (err) {
+        showAlert('alertConsulta', '❌ Error: ' + err.toString(), 'error');
+      }
+    }
+
+    async function queryPorCategoria(categoriaNombre) {
+      if (!categoriaNombre) {
+        document.getElementById('resultadoFiltro').innerHTML = '<p style="text-align: center; padding: 20px; color: #999;">Selecciona una categoría</p>';
+        return;
+      }
+
+      try {
+        showAlert('alertFiltro', '⏳ Filtrando...', 'info');
+        const data = await fetchGAS('queryArticulosPorCategoria', { categoria: categoriaNombre });
+
+        if (!data || data.length === 0) {
+          showAlert('alertFiltro', '✅ Sin artículos en esta categoría', 'success');
+          document.getElementById('resultadoFiltro').innerHTML = '<p style="text-align: center; padding: 20px; color: #999;">No hay resultados</p>';
+          return;
+        }
+
+        let html = `<table style="width: 100%; font-size: 12px;"><thead style="background: #f0f0f0;"><tr><th style="padding: 8px; border-bottom: 1px solid #ddd;">Código</th><th style="padding: 8px; border-bottom: 1px solid #ddd;">Nombre</th><th style="padding: 8px; border-bottom: 1px solid #ddd;">Proveedor</th><th style="padding: 8px; border-bottom: 1px solid #ddd;">Venta</th><th style="padding: 8px; border-bottom: 1px solid #ddd;">Stock</th></tr></thead><tbody>`;
+        
+        data.forEach(item => {
+          html += `<tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>${item.codigo}</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">${item.nombre}</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${item.proveedor}</td><td style="padding: 8px; border-bottom: 1px solid #eee;">$${parseFloat(item.precioVenta).toFixed(2)}</td><td style="padding: 8px; border-bottom: 1px solid #eee;">${item.stock}</td></tr>`;
+        });
+        
+        html += '</tbody></table>';
+        document.getElementById('resultadoFiltro').innerHTML = html;
+        showAlert('alertFiltro', `📋 ${data.length} artículos encontrados`, 'success');
+      } catch (err) {
+        showAlert('alertFiltro', '❌ Error: ' + err.toString(), 'error');
+      }
+    }
+
+    // ===== UTILIDADES =====
+    function showAlert(elementId, message, type) {
+      const el = document.getElementById(elementId);
+      if (!message) {
+        el.innerHTML = '';
+        return;
+      }
+      el.innerHTML = `<div class="alert ${type}">${message}</div>`;
+    }
+  </script>
+</body>
+</html>
